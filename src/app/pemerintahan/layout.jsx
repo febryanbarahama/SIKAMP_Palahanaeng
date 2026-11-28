@@ -21,10 +21,15 @@ const pemerintahanNav = [
         href: "/pemerintahan/profil_kampung/info_kampung",
       },
       {
-        name: "Pemerintahan Kampung",
-        href: "/pemerintahan/pemerintahan-kampung",
+        name: "Geografis Kampung",
+        href: "/pemerintahan/profil_kampung/geografis",
       },
-      { name: "Wilayah Administrasi", href: "/pemerintahan/wilayah" },
+      {
+        name: "Pemerintahan Kampung",
+        href: "/pemerintahan/profil_kampung/pemerintahan-kampung",
+      },
+      { name: "Peta Kampung", href: "/pemerintahan/profil_kampung/peta" },
+      { name: "Potensi Kampung", href: "/pemerintahan/profil_kampung/potensi" },
     ],
   },
   {
