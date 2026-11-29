@@ -26,7 +26,7 @@ const pemerintahanNav = [
       },
       {
         name: "Pemerintahan Kampung",
-        href: "/pemerintahan/profil_kampung/pemerintahan-kampung",
+        href: "/pemerintahan/profil_kampung/pemerintahan",
       },
       { name: "Peta Kampung", href: "/pemerintahan/profil_kampung/peta" },
       { name: "Potensi Kampung", href: "/pemerintahan/profil_kampung/potensi" },
