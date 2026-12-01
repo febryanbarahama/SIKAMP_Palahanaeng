@@ -70,7 +70,7 @@ export default function MapCanvas({
   const hasPolygons = Array.isArray(polygons) && polygons.length > 0;
   const isEmptyState = !hasOfficeCoords && !hasPolygons;
 
-  // Inisialisasi instance Leaflet
+  // Inisialisasi instance Leaflet + ResizeObserver + invalidateSize
   useEffect(() => {
     if (!mapContainerRef.current || mapInstanceRef.current) return;
 
@@ -90,7 +90,29 @@ export default function MapCanvas({
     mapInstanceRef.current = map;
     setMapReady(true);
 
+    const syncSize = () => {
+      if (mapInstanceRef.current) {
+        mapInstanceRef.current.invalidateSize({ animate: false });
+      }
+    };
+
+    const resizeObserver = new ResizeObserver(() => {
+      syncSize();
+    });
+
+    if (wrapperRef.current) {
+      resizeObserver.observe(wrapperRef.current);
+    }
+
+    const t1 = setTimeout(syncSize, 50);
+    const t2 = setTimeout(syncSize, 250);
+    const t3 = setTimeout(syncSize, 600);
+
     return () => {
+      clearTimeout(t1);
+      clearTimeout(t2);
+      clearTimeout(t3);
+      resizeObserver.disconnect();
       map.remove();
       mapInstanceRef.current = null;
       tileLayerRef.current = null;
@@ -112,6 +134,8 @@ export default function MapCanvas({
       attribution: selected.attribution,
       maxZoom: 19,
     }).addTo(map);
+
+    map.invalidateSize({ animate: false });
   }, [basemap]);
 
   const handleFocusOffice = useCallback(() => {
@@ -165,7 +189,7 @@ export default function MapCanvas({
     const onFsChange = () => {
       setIsFullscreen(Boolean(document.fullscreenElement));
       setTimeout(() => {
-        mapInstanceRef.current?.invalidateSize();
+        mapInstanceRef.current?.invalidateSize({ animate: false });
       }, 150);
     };
     document.addEventListener("fullscreenchange", onFsChange);
@@ -175,10 +199,10 @@ export default function MapCanvas({
   return (
     <div
       ref={wrapperRef}
-      className="relative w-full min-h-[560px] h-full rounded-3xl border border-[#D9E7FF] bg-white overflow-hidden shadow-sm"
+      className="relative isolate w-full h-[560px] lg:h-[640px] rounded-3xl border border-[#D9E7FF] bg-white overflow-hidden shadow-sm"
     >
       {/* Kanvas Leaflet */}
-      <div ref={mapContainerRef} className="w-full h-full min-h-[560px] z-0" />
+      <div ref={mapContainerRef} className="w-full h-full" />
 
       {/* Layer Modular */}
       {mapReady && mapInstanceRef.current && (

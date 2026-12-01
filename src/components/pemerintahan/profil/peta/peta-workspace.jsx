@@ -245,6 +245,8 @@ export default function PetaWorkspace({
         lindonganList={lindonganList}
         existingPolygons={polygons}
         initialPolygon={selectedPolygon}
+        initialLatitude={profil?.latitude}
+        initialLongitude={profil?.longitude}
         sebutanWilayah={sebutanWilayah}
       />
     </div>
