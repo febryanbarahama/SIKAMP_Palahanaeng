@@ -27,9 +27,7 @@ export default function PemerintahanKampungPage() {
     try {
       const [profilRes, strukturRes] = await Promise.allSettled([
         fetch("/api/pemerintahan/profil/info"),
-        fetch(
-          "/api/pemerintahan/profil/pemerintahan-kampung/struktur?active_only=true",
-        ),
+        fetch("/api/pemerintahan/profil/struktur?active_only=true"),
       ]);
 
       if (profilRes.status === "fulfilled" && profilRes.value.ok) {

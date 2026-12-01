@@ -51,7 +51,7 @@ export default function StrukturViewer({
 
   return (
     <>
-      <section className="w-full bg-white rounded-3xl border border-[#D9E7FF] shadow-sm p-6 sm:p-8 space-y-6">
+      <section className="w-full bg-white rounded-3xl border border-[#D9E7FF] shadow-sm p-6 sm:p-8 space-y-6 z-99">
         {/* Zona 2 Header & Switcher Unsur */}
         <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 border-b border-slate-100 pb-5">
           <div className="flex items-center gap-3">

@@ -1,19 +1,10 @@
 import { NextResponse } from "next/server";
-import { createClient } from "@supabase/supabase-js";
-
-const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+import { supabaseAdmin } from "@/lib/supabase";
 
 const ALLOWED_UNSUR = ["pemerintah_kampung", "mtk"];
 const ALLOWED_MIME_TYPES = ["image/jpeg", "image/png", "image/webp"];
 const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5 MB
-const STORAGE_BUCKET = "profil-assets";
-
-function getSupabaseServer() {
-  return createClient(supabaseUrl, supabaseServiceKey, {
-    auth: { persistSession: false },
-  });
-}
+const STORAGE_BUCKET = "public-assets";
 
 function getExtensionFromFile(file) {
   const nameExt = String(file?.name || "")
@@ -28,14 +19,22 @@ function getExtensionFromFile(file) {
   return "jpg";
 }
 
+function logServiceKeyStatus() {
+  if (!process.env.SUPABASE_SERVICE_ROLE_KEY) {
+    console.warn(
+      "[struktur route] SUPABASE_SERVICE_ROLE_KEY tidak ditemukan; supabaseAdmin menggunakan fallback anon key.",
+    );
+  }
+}
+
 export async function GET(request) {
   try {
+    logServiceKeyStatus();
     const { searchParams } = new URL(request.url);
     const unsur = searchParams.get("unsur");
     const onlyActive = searchParams.get("active_only") !== "false";
 
-    const supabase = getSupabaseServer();
-    let query = supabase
+    let query = supabaseAdmin
       .from("struktur_organisasi")
       .select("*")
       .order("updated_at", { ascending: false })
@@ -58,8 +57,9 @@ export async function GET(request) {
     const { data, error } = await query;
 
     if (error) {
+      console.error("Supabase GET struktur_organisasi error:", error.message);
       return NextResponse.json(
-        { success: false, message: error.message },
+        { success: false, message: error.message, error: error.message },
         { status: 500 },
       );
     }
@@ -69,10 +69,12 @@ export async function GET(request) {
       data: data || [],
     });
   } catch (err) {
+    console.error("Server GET struktur_organisasi error:", err);
     return NextResponse.json(
       {
         success: false,
         message: err.message || "Gagal memuat data struktur organisasi.",
+        error: err.message,
       },
       { status: 500 },
     );
@@ -81,6 +83,7 @@ export async function GET(request) {
 
 export async function POST(request) {
   try {
+    logServiceKeyStatus();
     const contentType = request.headers.get("content-type") || "";
     let unsur = "";
     let judul = "";
@@ -148,8 +151,6 @@ export async function POST(request) {
       );
     }
 
-    const supabase = getSupabaseServer();
-
     if (fileObj) {
       if (!ALLOWED_MIME_TYPES.includes(fileObj.type)) {
         return NextResponse.json(
@@ -176,7 +177,7 @@ export async function POST(request) {
       const arrayBuffer = await fileObj.arrayBuffer();
       const buffer = Buffer.from(arrayBuffer);
 
-      const { error: uploadError } = await supabase.storage
+      const { error: uploadError } = await supabaseAdmin.storage
         .from(STORAGE_BUCKET)
         .upload(filePath, buffer, {
           contentType: fileObj.type,
@@ -184,16 +185,18 @@ export async function POST(request) {
         });
 
       if (uploadError) {
+        console.error("Supabase Storage upload error:", uploadError.message);
         return NextResponse.json(
           {
             success: false,
             message: `Gagal mengunggah gambar bagan: ${uploadError.message}`,
+            error: uploadError.message,
           },
           { status: 500 },
         );
       }
 
-      const { data: publicUrlData } = supabase.storage
+      const { data: publicUrlData } = supabaseAdmin.storage
         .from(STORAGE_BUCKET)
         .getPublicUrl(filePath);
 
@@ -212,7 +215,7 @@ export async function POST(request) {
 
     // Pastikan hanya ada satu bagan aktif per unsur bila bagan baru diset aktif
     if (isActive) {
-      const { error: deactivateError } = await supabase
+      const { error: deactivateError } = await supabaseAdmin
         .from("struktur_organisasi")
         .update({
           is_active: false,
@@ -222,15 +225,23 @@ export async function POST(request) {
         .eq("is_active", true);
 
       if (deactivateError) {
+        console.error(
+          "Supabase deactivate struktur error:",
+          deactivateError.message,
+        );
         return NextResponse.json(
-          { success: false, message: deactivateError.message },
+          {
+            success: false,
+            message: deactivateError.message,
+            error: deactivateError.message,
+          },
           { status: 500 },
         );
       }
     }
 
     const nowIso = new Date().toISOString();
-    const { data: inserted, error: insertError } = await supabase
+    const { data: inserted, error: insertError } = await supabaseAdmin
       .from("struktur_organisasi")
       .insert([
         {
@@ -248,8 +259,13 @@ export async function POST(request) {
       .single();
 
     if (insertError) {
+      console.error("Supabase insert struktur error:", insertError.message);
       return NextResponse.json(
-        { success: false, message: insertError.message },
+        {
+          success: false,
+          message: insertError.message,
+          error: insertError.message,
+        },
         { status: 500 },
       );
     }
@@ -263,10 +279,12 @@ export async function POST(request) {
       { status: 201 },
     );
   } catch (err) {
+    console.error("Server POST struktur error:", err);
     return NextResponse.json(
       {
         success: false,
         message: err.message || "Terjadi kesalahan saat menyimpan bagan.",
+        error: err.message,
       },
       { status: 500 },
     );

@@ -42,7 +42,7 @@ export default function StrukturLightbox({
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-xs flex flex-col">
+    <div className="fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-xs flex flex-col z-999">
       {/* Top Toolbar */}
       <div className="flex flex-wrap items-center justify-between gap-3 px-4 sm:px-7 py-4 bg-[#0B1F4D]/95 border-b border-white/10 text-white">
         <div className="min-w-0">

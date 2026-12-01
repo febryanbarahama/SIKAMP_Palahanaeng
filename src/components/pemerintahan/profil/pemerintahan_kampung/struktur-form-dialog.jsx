@@ -155,8 +155,8 @@ export default function StrukturFormDialog({
       }
 
       const endpoint = isEditMode
-        ? `/api/pemerintahan/profil/pemerintahan-kampung/struktur/${initialData.id}`
-        : "/api/pemerintahan/profil/pemerintahan-kampung/struktur";
+        ? `/api/pemerintahan/profil/struktur/${initialData.id}`
+        : "/api/pemerintahan/profil/struktur";
       const method = isEditMode ? "PUT" : "POST";
 
       const res = await fetch(endpoint, {
@@ -179,7 +179,7 @@ export default function StrukturFormDialog({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/50 backdrop-blur-xs overflow-y-auto">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/50 backdrop-blur-xs overflow-y-auto z-999">
       <div className="w-full max-w-2xl bg-white rounded-3xl border border-[#D9E7FF] shadow-2xl overflow-hidden my-auto">
         {/* Header Modal */}
         <div className="flex items-center justify-between gap-4 px-6 py-5 border-b border-slate-100 bg-[#F4F8FF]/60">
